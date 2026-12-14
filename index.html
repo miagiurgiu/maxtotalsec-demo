@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MaxTotalSec demo</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#f1f5f9;min-height:100vh;margin:0;display:grid;place-items:center;text-align:center}
+main{padding:24px;max-width:420px}
+a{color:#7dd3fc}
+</style>
+</head>
+<body>
+<main>
+<h1>MaxTotalSec</h1>
+<p id="msg" role="status">Opening the demo…</p>
+</main>
+<script>
+const msg = document.getElementById("msg");
+async function go() {
+  try {
+    const r = await fetch("link.txt?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const url = (await r.text()).trim();
+    if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.textContent = "Open the demo";
+      msg.replaceChildren(a);
+      location.replace(url);
+      return;
+    }
+    msg.textContent = "The demo is not live right now. This page checks again automatically.";
+  } catch {
+    msg.textContent = "Could not load the demo link. Trying again…";
+  }
+  setTimeout(go, 10000);
+}
+go();
+</script>
+</body>
+</html>
